@@ -41,3 +41,7 @@ uploads/
 *.pth
 *.pt
 *.onnx
+ml-service/datasets/
+ml-service/.venv/
+ml-service/venv/
+.ipynb_checkpoints/
