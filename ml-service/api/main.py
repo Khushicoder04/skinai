@@ -1,11 +1,13 @@
 
+import os
+import io
+
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
-from pathlib import Path
-from tempfile import NamedTemporaryFile
-import io
-import os
 
 from src.predict import predict_image
 
@@ -17,9 +19,17 @@ app = FastAPI(
 )
 
 
+FRONTEND_URL = os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173"
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=list({
+        "http://localhost:5173",
+        FRONTEND_URL.rstrip("/")
+    }),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

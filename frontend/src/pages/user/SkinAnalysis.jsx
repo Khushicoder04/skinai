@@ -16,7 +16,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8001/predict";
+const API_URL = `${import.meta.env.VITE_ML_API_URL || "http://127.0.0.1:8001"}/predict`;
 
 export default function SkinAnalysis() {
   const navigate = useNavigate();
