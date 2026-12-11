@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 const API_URL = `${import.meta.env.VITE_ML_API_URL || "http://127.0.0.1:8001"}/predict`;
+const BACKEND_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/predictions`;
 
 export default function SkinAnalysis() {
   const navigate = useNavigate();
@@ -78,45 +79,70 @@ export default function SkinAnalysis() {
     handleFile(e.dataTransfer.files[0]);
   };
 
-  const handleAnalysis = async () => {
-    if (!file) {
-      setError("Please select an image first.");
+ 
+
+const handleAnalysis = async () => {
+  if (!file) {
+    setError("Please select an image first.");
+    return;
+  }
+
+  setLoading(true);
+  setError("");
+  setResult(null);
+
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Image analysis failed.");
+    }
+
+    setResult(data);
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setError("Analysis completed, but please log in again to save your history.");
       return;
     }
 
-    setLoading(true);
-    setError("");
-    setResult(null);
+    const historyResponse = await fetch(BACKEND_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        prediction: data.prediction,
+        model_scores: data.model_scores,
+        fileName: file.name,
+      }),
+    });
 
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
+    const historyData = await historyResponse.json();
 
-      const response = await fetch(API_URL, {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.detail || "Image analysis failed."
-        );
-      }
-
-      setResult(data);
-
-    } catch (err) {
-      setError(
-        err.message === "Failed to fetch"
-          ? "Cannot connect to SkinAI ML service. Make sure FastAPI is running on port 8001."
-          : err.message
-      );
-    } finally {
-      setLoading(false);
+    if (!historyResponse.ok) {
+      setError(historyData.message || "Analysis completed, but history could not be saved.");
     }
-  };
+  } catch (err) {
+    setError(
+      err.message === "Failed to fetch"
+        ? "Cannot connect to SkinAI service. Please check your internet connection."
+        : err.message
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleNewAnalysis = () => {
     setFile(null);

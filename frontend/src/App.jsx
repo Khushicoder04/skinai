@@ -13,6 +13,10 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import SkinAnalysis from "./pages/user/SkinAnalysis";
+import History from "./pages/user/History";
+import Education from "./pages/user/Education";
+import Appointments from "./pages/user/Appointments";
+import Settings from "./pages/user/Settings";
 
 function App() {
   return (
@@ -63,7 +67,40 @@ function App() {
     </ProtectedRoute>
   }
 />
+<Route
+  path="/history"
+  element={
+    <ProtectedRoute allowedRoles={["user"]}>
+      <History />
+    </ProtectedRoute>
+  }
+/>
 
+<Route
+  path="/resources"
+  element={
+    <ProtectedRoute allowedRoles={["user"]}>
+      <Education />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/appointments"
+  element={
+    <ProtectedRoute allowedRoles={["user"]}>
+      <Appointments />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/settings"
+  element={
+    <ProtectedRoute allowedRoles={["user"]}>
+      <Settings />
+    </ProtectedRoute>
+  }
+/>
       </Routes>
     </BrowserRouter>
   );
