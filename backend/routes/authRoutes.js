@@ -6,15 +6,23 @@ const {
   loginUser,
   updateProfile,
   changePassword,
+  forgotPassword,
+  resetPassword,
 } = require("../controllers/authController");
 
 const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
+// Authentication
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 
+// Forgot and Reset Password
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password/:token", resetPassword);
+
+// Get logged-in user
 router.get("/me", protect, (req, res) => {
   res.status(200).json({
     success: true,
@@ -28,6 +36,7 @@ router.get("/me", protect, (req, res) => {
   });
 });
 
+// Profile and Password Management
 router.put("/profile", protect, updateProfile);
 router.put("/change-password", protect, changePassword);
 

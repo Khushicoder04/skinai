@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -26,6 +27,16 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["user", "dermatologist", "admin"],
       default: "user",
+    },
+
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
     },
   },
   {
