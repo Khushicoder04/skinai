@@ -3,7 +3,9 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Register User
 const registerUser = async (req, res) => {
@@ -189,6 +191,7 @@ const changePassword = async (req, res) => {
 };
 
 // Forgot Password
+
 const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -204,7 +207,6 @@ const forgotPassword = async (req, res) => {
       email: email.toLowerCase().trim(),
     });
 
-    // Same response whether the account exists or not.
     const message =
       "If an account exists with this email, a password reset link will be sent.";
 
@@ -216,79 +218,103 @@ const forgotPassword = async (req, res) => {
     }
 
     if (
-      !process.env.SMTP_HOST ||
-      !process.env.SMTP_USER ||
-      !process.env.SMTP_PASS ||
+      !process.env.RESEND_API_KEY ||
+      !process.env.RESEND_FROM_EMAIL ||
       !process.env.FRONTEND_URL
     ) {
-      return res.status(500).json({
-        success: false,
-        message: "Email service is not configured",
-      });
+      throw new Error("Resend email configuration is missing");
     }
 
-    // Generate a secure random token.
+    // Generate secure reset token
     const resetToken = crypto.randomBytes(32).toString("hex");
 
-    // Store only the hashed token in MongoDB.
+    // Store hashed token in MongoDB
     user.resetPasswordToken = crypto
       .createHash("sha256")
       .update(resetToken)
       .digest("hex");
 
-    // Token expires in 15 minutes.
+    // Token expires after 15 minutes
     user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
 
     await user.save();
-
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === "true",
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
 
     const resetUrl = `${process.env.FRONTEND_URL.replace(
       /\/$/,
       ""
     )}/reset-password/${resetToken}`;
 
-    try {
-      await transporter.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER,
-        to: user.email,
-        subject: "SkinAI Password Reset",
-        text: `You requested a password reset for your SkinAI account.
+    const { data, error } = await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL,
+      to: [user.email],
+      subject: "SkinAI Password Reset",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 25px;">
+          <h2 style="color: #2563eb;">SkinAI Password Reset</h2>
+
+          <p>Hello ${user.name},</p>
+
+          <p>We received a request to reset your SkinAI account password.</p>
+
+          <p>Click the button below to create a new password:</p>
+
+          <a href="${resetUrl}"
+             style="display: inline-block; background: #2563eb; color: white; padding: 12px 22px; text-decoration: none; border-radius: 6px;">
+            Reset Password
+          </a>
+
+          <p>This link expires in 15 minutes and can only be used once.</p>
+
+          <p>If you did not request this, you can safely ignore this email.</p>
+
+          <p>Regards,<br/>SkinAI Team</p>
+        </div>
+      `,
+      text: `Hello ${user.name},
+
+We received a request to reset your SkinAI password.
 
 Open this link to reset your password:
 ${resetUrl}
 
-This link expires in 15 minutes. If you did not request this, ignore this email.`,
-      });
-    } catch (emailError) {
-      user.resetPasswordToken = null;
-      user.resetPasswordExpires = null;
-      await user.save();
+This link expires in 15 minutes.
 
-      throw emailError;
+If you did not request this, ignore this email.
+
+SkinAI Team`,
+    });
+
+    if (error) {
+      throw new Error(error.message || "Resend failed to send email");
     }
+
+    console.log("Password reset email sent:", data?.id);
 
     return res.status(200).json({
       success: true,
       message,
     });
   } catch (error) {
-    console.error("Forgot password error:", error.message);
+    console.error("Forgot password error:", error);
 
-    res.status(500).json({
+    // Clear the token if email sending fails
+    if (req.body.email) {
+      await User.findOneAndUpdate(
+        { email: req.body.email.toLowerCase().trim() },
+        {
+          resetPasswordToken: null,
+          resetPasswordExpires: null,
+        }
+      ).catch(() => {});
+    }
+
+    return res.status(500).json({
       success: false,
       message: "Unable to send the reset email. Please try again later.",
     });
   }
 };
+
 
 // Reset Password
 const resetPassword = async (req, res) => {
