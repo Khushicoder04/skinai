@@ -6,6 +6,7 @@ import Home from "./pages/public/Home";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 
 // Dashboard Pages
 import Dashboard from "./pages/user/Dashboard";
@@ -125,6 +126,10 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+  path="/reset-password/:token"
+  element={<ResetPassword />}
+/>
       </Routes>
     </BrowserRouter>
   );
