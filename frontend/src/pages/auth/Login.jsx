@@ -1,11 +1,22 @@
 
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  UserRound,
+  ShieldCheck,
+} from "lucide-react";
+
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth`;
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const isAdmin = new URLSearchParams(location.search).get("role") === "admin";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,37 +33,39 @@ export default function Login() {
     try {
       setLoading(true);
 
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      const response = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Login failed");
+        throw new Error(data.message || "Login failed.");
       }
 
-      // Save authentication details
+      // Check the selected account type before saving credentials.
+      if (isAdmin && data.user.role !== "admin") {
+        throw new Error("This account does not have administrator access.");
+      }
+
+      if (!isAdmin && data.user.role === "admin") {
+        throw new Error("Please use the Admin Login option.");
+      }
+
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      // Redirect according to user role
       if (data.user.role === "admin") {
-        navigate("/admin/dashboard");
+        navigate("/admin/dashboard", { replace: true });
       } else if (data.user.role === "dermatologist") {
-        navigate("/dermatologist/dashboard");
+        navigate("/dermatologist/dashboard", { replace: true });
       } else {
-        navigate("/dashboard");
+        navigate("/dashboard", { replace: true });
       }
     } catch (err) {
-      setError(err.message || "Unable to connect to server");
+      setError(err.message || "Unable to connect to server.");
     } finally {
       setLoading(false);
     }
@@ -67,12 +80,41 @@ export default function Login() {
         </Link>
 
         <h1 className="mt-8 text-3xl font-bold">
-          Welcome back
+          {isAdmin ? "Admin Login" : "Welcome back"}
         </h1>
 
         <p className="mt-2 text-sm text-gray-400">
-          Sign in to continue to your SkinAI account.
+          {isAdmin
+            ? "Sign in to manage the SkinAI platform."
+            : "Sign in to continue to your SkinAI account."}
         </p>
+
+        {/* Account type selection */}
+        <div className="mt-7 grid grid-cols-2 gap-3">
+          <Link
+            to="/login"
+            className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition ${
+              !isAdmin
+                ? "border-cyan-400 bg-cyan-400/10 text-cyan-400"
+                : "border-white/10 text-gray-400 hover:bg-white/5"
+            }`}
+          >
+            <UserRound size={18} />
+            User
+          </Link>
+
+          <Link
+            to="/login?role=admin"
+            className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition ${
+              isAdmin
+                ? "border-purple-400 bg-purple-400/10 text-purple-400"
+                : "border-white/10 text-gray-400 hover:bg-white/5"
+            }`}
+          >
+            <ShieldCheck size={18} />
+            Admin
+          </Link>
+        </div>
 
         {successMessage && (
           <p className="mt-5 rounded-lg bg-green-500/10 p-3 text-sm text-green-400">
@@ -80,8 +122,7 @@ export default function Login() {
           </p>
         )}
 
-        <form onSubmit={handleLogin} className="mt-8 space-y-5">
-
+        <form onSubmit={handleLogin} className="mt-7 space-y-5">
           <div>
             <label className="mb-2 block text-sm text-gray-300">
               Email address
@@ -89,7 +130,6 @@ export default function Login() {
 
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4">
               <Mail size={18} className="text-gray-400" />
-
               <input
                 type="email"
                 value={email}
@@ -146,20 +186,35 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-cyan-500 py-3 font-semibold text-black transition hover:bg-cyan-400 disabled:opacity-50"
+            className={`w-full rounded-xl py-3 font-semibold text-white transition disabled:opacity-50 ${
+              isAdmin
+                ? "bg-purple-600 hover:bg-purple-500"
+                : "bg-cyan-500 text-black hover:bg-cyan-400"
+            }`}
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading
+              ? "Signing in..."
+              : isAdmin
+                ? "Sign In as Admin"
+                : "Sign In"}
           </button>
-
         </form>
 
         <p className="mt-6 text-center text-sm text-gray-400">
           Don't have an account?{" "}
-          <Link to="/register" className="font-semibold text-cyan-400">
+          <Link
+            to={isAdmin ? "/register?role=admin" : "/register"}
+            className="font-semibold text-cyan-400"
+          >
             Create account
           </Link>
         </p>
 
+        <p className="mt-5 text-center text-xs text-gray-500">
+          {isAdmin
+            ? "Authorized administrators only."
+            : "Your skin health journey starts here."}
+        </p>
       </div>
     </div>
   );

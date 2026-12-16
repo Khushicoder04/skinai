@@ -3,6 +3,7 @@ const express = require("express");
 
 const {
   registerUser,
+  registerAdmin,
   loginUser,
   updateProfile,
   changePassword,
@@ -16,7 +17,9 @@ const router = express.Router();
 
 // Authentication
 router.post("/register", registerUser);
+router.post("/admin-register", registerAdmin);
 router.post("/login", loginUser);
+
 
 // Forgot and Reset Password
 router.post("/forgot-password", forgotPassword);

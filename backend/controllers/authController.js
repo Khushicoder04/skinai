@@ -98,6 +98,87 @@ const loginUser = async (req, res) => {
   }
 };
 
+
+// Register Admin using a private invitation code
+const registerAdmin = async (req, res) => {
+  try {
+    const { name, email, password, adminCode } = req.body;
+
+    if (!name || !email || !password || !adminCode) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required fields.",
+      });
+    }
+
+    if (!process.env.ADMIN_INVITE_CODE) {
+      return res.status(503).json({
+        success: false,
+        message: "Admin registration is not configured.",
+      });
+    }
+
+    const providedCode = Buffer.from(String(adminCode));
+    const expectedCode = Buffer.from(process.env.ADMIN_INVITE_CODE);
+
+    if (
+      providedCode.length !== expectedCode.length ||
+      !crypto.timingSafeEqual(providedCode, expectedCode)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Invalid admin invitation code.",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters.",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "An account already exists with this email.",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const admin = await User.create({
+      name,
+      email: normalizedEmail,
+      password: hashedPassword,
+      role: "admin",
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Admin account created successfully.",
+      user: {
+        id: admin._id,
+        name: admin.name,
+        email: admin.email,
+        role: admin.role,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
 // Update Profile
 const updateProfile = async (req, res) => {
   try {
@@ -376,6 +457,7 @@ const resetPassword = async (req, res) => {
 
 module.exports = {
   registerUser,
+  registerAdmin,
   loginUser,
   updateProfile,
   changePassword,
