@@ -52,7 +52,7 @@ export default function Settings() {
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   const updateProfile = async (e) => {

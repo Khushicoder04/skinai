@@ -28,7 +28,7 @@ export default function History() {
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   const fetchHistory = async () => {
@@ -39,7 +39,7 @@ export default function History() {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        navigate("/login", { replace: true });
+        navigate("/", { replace: true });
         return;
       }
 
