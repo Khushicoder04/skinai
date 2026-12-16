@@ -20,7 +20,6 @@ import {
 
 export default function Dashboard() {
   const navigate = useNavigate();
-
   const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const logout = () => {
@@ -39,204 +38,348 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#080d19] text-white md:flex">
+    <>
+      <style>{`
+        .dashboard-page {
+          min-height: 100vh;
+          background: #080d19;
+          color: #f8fafc;
+        }
 
-      {/* Sidebar */}
-      <aside className="w-full border-b border-white/10 bg-[#0d1423] p-5 md:fixed md:inset-y-0 md:left-0 md:w-64 md:border-b-0 md:border-r">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">
-            Skin<span className="text-cyan-400">AI</span>
-          </h1>
-          <Menu className="text-slate-400 md:hidden" />
-        </div>
+        .dashboard-sidebar {
+          background: #0d1423;
+          border-color: rgba(255,255,255,.10);
+        }
 
-        <p className="mb-5 mt-10 text-xs font-semibold uppercase tracking-widest text-slate-500">
-          Workspace
-        </p>
+        .dashboard-main {
+          background: #080d19;
+          color: #f8fafc;
+        }
 
-        <nav className="flex gap-2 overflow-x-auto md:flex-col">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
+        .dashboard-card {
+          background: #101827;
+          border: 1px solid rgba(255,255,255,.10);
+          color: #f8fafc;
+        }
 
-            return (
-              <button
-                key={item.name}
-                onClick={() => item.path && navigate(item.path)}
-                className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
-                  item.active
-                    ? "bg-cyan-400/10 text-cyan-400"
-                    : "text-slate-400 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                <Icon size={19} />
-                {item.name}
-              </button>
-            );
-          })}
-        </nav>
+        .dashboard-heading { color: #f8fafc; }
+        .dashboard-muted { color: #94a3b8; }
+        .dashboard-subtle { color: #64748b; }
 
-        <div className="mt-8 border-t border-white/10 pt-5">
-          <button
-            onClick={logout}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-400 hover:bg-red-500/10"
-          >
-            <LogOut size={19} />
-            Logout
-          </button>
-        </div>
-      </aside>
+        .dashboard-welcome {
+          background: linear-gradient(110deg, #102b3d, #11182a);
+          border: 1px solid rgba(34,211,238,.18);
+        }
 
-      {/* Main content */}
-      <main className="min-w-0 flex-1 p-5 md:ml-64 md:p-9 lg:p-12">
+        .dashboard-action {
+          background: rgba(255,255,255,.05);
+        }
 
-        {/* Header */}
-        <header className="mb-10 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm text-slate-400">Your workspace</p>
-            <h2 className="mt-2 text-2xl font-bold md:text-3xl">
-              Dashboard
-            </h2>
+        .dashboard-action:hover {
+          background: rgba(255,255,255,.10);
+        }
+
+        .dashboard-nav { color: #94a3b8; }
+        .dashboard-nav:hover {
+          background: rgba(255,255,255,.06);
+          color: white;
+        }
+
+        .dashboard-nav-active {
+          background: rgba(34,211,238,.12);
+          color: #22d3ee;
+        }
+
+        .dashboard-divider { border-color: rgba(255,255,255,.10); }
+
+        html[data-theme="light"] .dashboard-page {
+          background: #f5f8fc;
+          color: #172033;
+        }
+
+        html[data-theme="light"] .dashboard-sidebar {
+          background: #ffffff;
+          border-color: #e2e8f0;
+          box-shadow: 2px 0 12px rgba(15,23,42,.04);
+        }
+
+        html[data-theme="light"] .dashboard-main {
+          background: #f5f8fc;
+          color: #172033;
+        }
+
+        html[data-theme="light"] .dashboard-card {
+          background: #ffffff;
+          border-color: #e2e8f0;
+          color: #172033;
+          box-shadow: 0 3px 12px rgba(15,23,42,.035);
+        }
+
+        html[data-theme="light"] .dashboard-heading { color: #172033; }
+        html[data-theme="light"] .dashboard-muted { color: #475569; }
+        html[data-theme="light"] .dashboard-subtle { color: #64748b; }
+
+        html[data-theme="light"] .dashboard-welcome {
+          background: linear-gradient(110deg, #e0f7fc, #eff6ff);
+          border-color: #bae6fd;
+        }
+
+        html[data-theme="light"] .dashboard-action {
+          background: #f1f5f9;
+        }
+
+        html[data-theme="light"] .dashboard-action:hover {
+          background: #e2e8f0;
+        }
+
+        html[data-theme="light"] .dashboard-nav { color: #475569; }
+        html[data-theme="light"] .dashboard-nav:hover {
+          background: #f1f5f9;
+          color: #0f172a;
+        }
+
+        html[data-theme="light"] .dashboard-nav-active {
+          background: #e0f7fc;
+          color: #0891b2;
+        }
+
+        html[data-theme="light"] .dashboard-divider {
+          border-color: #e2e8f0;
+        }
+
+        html[data-theme="light"] .dashboard-bell {
+          background: #ffffff;
+          border-color: #e2e8f0;
+          color: #475569;
+        }
+      `}</style>
+
+      <div className="dashboard-page md:flex">
+
+        {/* Sidebar */}
+        <aside className="dashboard-sidebar w-full border-b p-5 md:fixed md:inset-y-0 md:left-0 md:w-64 md:border-b-0 md:border-r">
+          <div className="flex items-center justify-between">
+            <h1 className="dashboard-heading text-2xl font-bold">
+              Skin<span className="text-cyan-500">AI</span>
+            </h1>
+            <Menu className="dashboard-muted md:hidden" />
           </div>
 
-          <div className="flex items-center gap-4">
-            <button className="rounded-xl border border-white/10 p-3 text-slate-400 hover:text-white">
-              <Bell size={19} />
-            </button>
-
-            <div className="flex items-center gap-3">
-              <UserCircle size={34} className="text-cyan-400" />
-              <div className="hidden sm:block">
-                <p className="text-sm font-semibold">
-                  {user.name || "User"}
-                </p>
-                <p className="text-xs text-slate-500">Patient account</p>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Welcome */}
-        <section className="mb-8 rounded-2xl border border-cyan-400/15 bg-gradient-to-r from-[#102b3d] to-[#11182a] p-7 md:p-9">
-          <p className="text-sm text-cyan-300">WELCOME TO SKINAI</p>
-
-          <h1 className="mt-3 text-2xl font-bold md:text-3xl">
-            Hello, {user.name?.split(" ")[0] || "there"}!
-          </h1>
-
-          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-400">
-            Monitor your skin health journey, explore educational resources,
-            and access AI-assisted preliminary skin screening.
+          <p className="dashboard-subtle mb-5 mt-10 text-xs font-semibold uppercase tracking-widest">
+            Workspace
           </p>
 
-          <button
-            onClick={() => navigate("/analyze")}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-          >
-            <ScanFace size={18} />
-            Start Skin Analysis
-            <ArrowUpRight size={17} />
-          </button>
-        </section>
+          <nav className="flex gap-2 overflow-x-auto md:flex-col">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
 
-        {/* Statistics */}
-        <section className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              return (
+                <button
+                  key={item.name}
+                  onClick={() => item.path && navigate(item.path)}
+                  className={`dashboard-nav flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
+                    item.active ? "dashboard-nav-active" : ""
+                  }`}
+                >
+                  <Icon size={19} />
+                  {item.name}
+                </button>
+              );
+            })}
+          </nav>
 
-          {[
-            { title: "Total Analyses", value: "0", icon: Activity },
-            { title: "Last Analysis", value: "Not yet", icon: Clock3 },
-            { title: "Account Status", value: "Active", icon: ShieldCheck },
-          ].map((item) => {
-            const Icon = item.icon;
+          <div className="dashboard-divider mt-8 border-t pt-5">
+            <button
+              onClick={logout}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-500 hover:bg-red-500/10"
+            >
+              <LogOut size={19} />
+              Logout
+            </button>
+          </div>
+        </aside>
 
-            return (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-white/10 bg-[#101827] p-6"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-slate-400">{item.title}</p>
-                  <Icon size={20} className="text-cyan-400" />
-                </div>
+        {/* Main Content */}
+        <main className="dashboard-main min-w-0 flex-1 p-5 md:ml-64 md:p-9 lg:p-12">
 
-                <h3 className="mt-5 text-2xl font-bold">{item.value}</h3>
-              </div>
-            );
-          })}
-        </section>
-
-        {/* Main sections */}
-        <section className="grid gap-6 xl:grid-cols-3">
-
-          <div className="rounded-2xl border border-white/10 bg-[#101827] p-6 xl:col-span-2">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Recent Predictions</h3>
-              <button
-                onClick={() => navigate("/history")}
-                className="text-sm text-cyan-400"
-              >
-                View history
-              </button>
-            </div>
-
-            <div className="flex min-h-56 flex-col items-center justify-center text-center">
-              <div className="rounded-2xl bg-cyan-400/10 p-4">
-                <History size={28} className="text-cyan-400" />
-              </div>
-
-              <h4 className="mt-4 font-semibold">No predictions yet</h4>
-
-              <p className="mt-2 max-w-sm text-sm text-slate-500">
-                Your completed skin analyses will appear here.
+          {/* Header */}
+          <header className="mb-10 flex items-center justify-between gap-4">
+            <div>
+              <p className="dashboard-muted text-sm">
+                Your workspace
               </p>
+              <h2 className="dashboard-heading mt-2 text-2xl font-bold md:text-3xl">
+                Dashboard
+              </h2>
             </div>
-          </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#101827] p-6">
-            <h3 className="text-lg font-semibold">Quick Actions</h3>
-
-            <div className="mt-5 space-y-3">
-              <button
-                onClick={() => navigate("/analyze")}
-                className="flex w-full items-center gap-3 rounded-xl bg-white/5 p-4 text-left hover:bg-white/10"
-              >
-                <Upload className="text-cyan-400" />
-                <div>
-                  <p className="text-sm font-medium">Upload Skin Image</p>
-                  <p className="mt-1 text-xs text-slate-500">Start a new analysis</p>
-                </div>
+            <div className="flex items-center gap-4">
+              <button className="dashboard-bell rounded-xl border border-white/10 bg-[#101827] p-3 text-slate-400 transition hover:text-cyan-500">
+                <Bell size={19} />
               </button>
 
-              <button
-                onClick={() => navigate("/resources")}
-                className="flex w-full items-center gap-3 rounded-xl bg-white/5 p-4 text-left hover:bg-white/10"
-              >
-                <BookOpen className="text-cyan-400" />
-                <div>
-                  <p className="text-sm font-medium">Learn About Skin</p>
-                  <p className="mt-1 text-xs text-slate-500">Explore educational resources</p>
+              <div className="flex items-center gap-3">
+                <UserCircle size={34} className="text-cyan-500" />
+                <div className="hidden sm:block">
+                  <p className="dashboard-heading text-sm font-semibold">
+                    {user.name || "User"}
+                  </p>
+                  <p className="dashboard-subtle text-xs">
+                    Patient account
+                  </p>
                 </div>
-              </button>
-
-              <button
-                onClick={() => navigate("/appointments")}
-                className="flex w-full items-center gap-3 rounded-xl bg-white/5 p-4 text-left hover:bg-white/10"
-              >
-                <CalendarDays className="text-cyan-400" />
-                <div>
-                  <p className="text-sm font-medium">Find a Dermatologist</p>
-                  <p className="mt-1 text-xs text-slate-500">Explore consultation options</p>
-                </div>
-              </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </header>
 
-        <p className="mt-10 text-center text-xs text-slate-600">
-          SkinAI provides educational screening information, not a medical diagnosis.
-          Consult a qualified dermatologist for medical concerns.
-        </p>
+          {/* Welcome */}
+          <section className="dashboard-welcome mb-8 rounded-2xl p-7 md:p-9">
+            <p className="text-sm text-cyan-600">
+              WELCOME TO SKINAI
+            </p>
 
-      </main>
-    </div>
+            <h1 className="dashboard-heading mt-3 text-2xl font-bold md:text-3xl">
+              Hello, {user.name?.split(" ")[0] || "there"}!
+            </h1>
+
+            <p className="dashboard-muted mt-3 max-w-xl text-sm leading-7">
+              Monitor your skin health journey, explore educational resources,
+              and access AI-assisted preliminary skin screening.
+            </p>
+
+            <button
+              onClick={() => navigate("/analyze")}
+              className="mt-6 flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+            >
+              <ScanFace size={18} />
+              Start Skin Analysis
+              <ArrowUpRight size={17} />
+            </button>
+          </section>
+
+          {/* Statistics */}
+          <section className="mb-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {[
+              { title: "Total Analyses", value: "0", icon: Activity },
+              { title: "Last Analysis", value: "Not yet", icon: Clock3 },
+              { title: "Account Status", value: "Active", icon: ShieldCheck },
+            ].map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <div
+                  key={item.title}
+                  className="dashboard-card rounded-2xl p-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="dashboard-muted text-sm">
+                      {item.title}
+                    </p>
+                    <Icon size={20} className="text-cyan-500" />
+                  </div>
+
+                  <h3 className="dashboard-heading mt-5 text-2xl font-bold">
+                    {item.value}
+                  </h3>
+                </div>
+              );
+            })}
+          </section>
+
+          {/* Main Sections */}
+          <section className="grid gap-6 xl:grid-cols-3">
+
+            {/* Recent Predictions */}
+            <div className="dashboard-card rounded-2xl p-6 xl:col-span-2">
+              <div className="flex items-center justify-between">
+                <h3 className="dashboard-heading text-lg font-semibold">
+                  Recent Predictions
+                </h3>
+
+                <button
+                  onClick={() => navigate("/history")}
+                  className="text-sm text-cyan-600 hover:text-cyan-700"
+                >
+                  View history
+                </button>
+              </div>
+
+              <div className="flex min-h-56 flex-col items-center justify-center text-center">
+                <div className="rounded-2xl bg-cyan-500/10 p-4">
+                  <History size={28} className="text-cyan-500" />
+                </div>
+
+                <h4 className="dashboard-heading mt-4 font-semibold">
+                  No predictions yet
+                </h4>
+
+                <p className="dashboard-muted mt-2 max-w-sm text-sm">
+                  Your completed skin analyses will appear here.
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="dashboard-card rounded-2xl p-6">
+              <h3 className="dashboard-heading text-lg font-semibold">
+                Quick Actions
+              </h3>
+
+              <div className="mt-5 space-y-3">
+                <button
+                  onClick={() => navigate("/analyze")}
+                  className="dashboard-action flex w-full items-center gap-3 rounded-xl p-4 text-left transition"
+                >
+                  <Upload className="text-cyan-500" />
+                  <div>
+                    <p className="dashboard-heading text-sm font-medium">
+                      Upload Skin Image
+                    </p>
+                    <p className="dashboard-muted mt-1 text-xs">
+                      Start a new analysis
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => navigate("/resources")}
+                  className="dashboard-action flex w-full items-center gap-3 rounded-xl p-4 text-left transition"
+                >
+                  <BookOpen className="text-cyan-500" />
+                  <div>
+                    <p className="dashboard-heading text-sm font-medium">
+                      Learn About Skin
+                    </p>
+                    <p className="dashboard-muted mt-1 text-xs">
+                      Explore educational resources
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => navigate("/appointments")}
+                  className="dashboard-action flex w-full items-center gap-3 rounded-xl p-4 text-left transition"
+                >
+                  <CalendarDays className="text-cyan-500" />
+                  <div>
+                    <p className="dashboard-heading text-sm font-medium">
+                      Find a Dermatologist
+                    </p>
+                    <p className="dashboard-muted mt-1 text-xs">
+                      Explore consultation options
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <p className="dashboard-subtle mt-10 text-center text-xs">
+            SkinAI provides educational screening information, not a medical diagnosis.
+            Consult a qualified dermatologist for medical concerns.
+          </p>
+        </main>
+      </div>
+    </>
   );
 }

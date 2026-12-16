@@ -166,13 +166,203 @@ export default function Appointments() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-[#080d19] text-white md:flex">
-      <aside className="w-full border-b border-white/10 bg-[#0d1423] p-5 md:fixed md:inset-y-0 md:left-0 md:w-64 md:border-b-0 md:border-r">
+    <div className="appointments-page min-h-screen md:flex">
+      <style>{`
+        .appointments-page {
+          min-height: 100vh;
+          background: #080d19;
+          color: #f8fafc;
+          transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .appointments-sidebar {
+          background: #0d1423;
+          border-color: rgba(255,255,255,0.08);
+        }
+
+        .appointments-main {
+          background: #080d19;
+        }
+
+        .appointments-card {
+          background: #101827;
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 18px;
+        }
+
+        .appointments-record {
+          background: #080d19;
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 14px;
+        }
+
+        .appointments-input {
+          width: 100%;
+          border: 1px solid rgba(255,255,255,0.12);
+          background: #080d19;
+          color: #f8fafc;
+          border-radius: 12px;
+          padding: 12px 16px;
+          font-size: 14px;
+          outline: none;
+          transition: border-color 0.2s, background 0.2s;
+          color-scheme: dark;
+        }
+
+        .appointments-input:focus {
+          border-color: #22d3ee;
+        }
+
+        .appointments-input::placeholder {
+          color: #64748b;
+        }
+
+        .appointments-label {
+          display: block;
+          margin-bottom: 8px;
+          color: #cbd5e1;
+          font-size: 14px;
+        }
+
+        .appointments-muted {
+          color: #94a3b8;
+        }
+
+        .appointments-subtle {
+          color: #64748b;
+        }
+
+        .appointments-nav {
+          color: #94a3b8;
+          transition: background 0.2s, color 0.2s;
+        }
+
+        .appointments-nav:hover {
+          background: rgba(255,255,255,0.05);
+          color: #f8fafc;
+        }
+
+        .appointments-nav.active {
+          background: rgba(34,211,238,0.1);
+          color: #22d3ee;
+        }
+
+        .appointments-refresh {
+          color: #cbd5e1;
+          border: 1px solid rgba(255,255,255,0.12);
+          transition: background 0.2s;
+        }
+
+        .appointments-refresh:hover {
+          background: rgba(255,255,255,0.06);
+        }
+
+        .appointments-divider {
+          border-color: rgba(255,255,255,0.1);
+        }
+
+        .appointments-page button:disabled {
+          cursor: not-allowed;
+          opacity: 0.55;
+        }
+
+        html[data-theme="light"] .appointments-page {
+          background: #f4f7fb;
+          color: #172033;
+        }
+
+        html[data-theme="light"] .appointments-sidebar {
+          background: #ffffff;
+          border-color: #e2e8f0;
+        }
+
+        html[data-theme="light"] .appointments-main {
+          background: #f4f7fb;
+        }
+
+        html[data-theme="light"] .appointments-card {
+          background: #ffffff;
+          border-color: #e2e8f0;
+          box-shadow: 0 4px 18px rgba(15,23,42,0.04);
+        }
+
+        html[data-theme="light"] .appointments-record {
+          background: #f8fafc;
+          border-color: #e2e8f0;
+        }
+
+        html[data-theme="light"] .appointments-input {
+          background: #ffffff;
+          color: #172033;
+          border-color: #cbd5e1;
+          color-scheme: light;
+        }
+
+        html[data-theme="light"] .appointments-input:focus {
+          border-color: #0891b2;
+        }
+
+        html[data-theme="light"] .appointments-input::placeholder {
+          color: #94a3b8;
+        }
+
+        html[data-theme="light"] .appointments-label {
+          color: #334155;
+        }
+
+        html[data-theme="light"] .appointments-muted {
+          color: #64748b;
+        }
+
+        html[data-theme="light"] .appointments-subtle {
+          color: #94a3b8;
+        }
+
+        html[data-theme="light"] .appointments-nav {
+          color: #64748b;
+        }
+
+        html[data-theme="light"] .appointments-nav:hover {
+          background: #f1f5f9;
+          color: #0f172a;
+        }
+
+        html[data-theme="light"] .appointments-nav.active {
+          background: #ecfeff;
+          color: #0891b2;
+        }
+
+        html[data-theme="light"] .appointments-refresh {
+          color: #475569;
+          border-color: #cbd5e1;
+        }
+
+        html[data-theme="light"] .appointments-refresh:hover {
+          background: #f1f5f9;
+        }
+
+        html[data-theme="light"] .appointments-divider {
+          border-color: #e2e8f0;
+        }
+
+        html[data-theme="light"] .appointments-page input[type="date"],
+        html[data-theme="light"] .appointments-page input[type="time"] {
+          color-scheme: light;
+        }
+
+        @media (max-width: 767px) {
+          .appointments-sidebar {
+            position: relative;
+          }
+        }
+      `}</style>
+
+      <aside className="appointments-sidebar w-full border-b p-5 md:fixed md:inset-y-0 md:left-0 md:w-64 md:border-b-0 md:border-r">
         <h1 className="text-2xl font-bold">
           Skin<span className="text-cyan-400">AI</span>
         </h1>
 
-        <p className="mb-5 mt-10 text-xs font-semibold uppercase tracking-widest text-slate-500">
+        <p className="mb-5 mt-10 text-xs font-semibold uppercase tracking-widest appointments-subtle">
           Workspace
         </p>
 
@@ -184,10 +374,8 @@ export default function Appointments() {
               <button
                 key={item.name}
                 onClick={() => item.path && navigate(item.path)}
-                className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
-                  item.active
-                    ? "bg-cyan-400/10 text-cyan-400"
-                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                className={`appointments-nav flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm ${
+                  item.active ? "active" : ""
                 }`}
               >
                 <Icon size={19} />
@@ -197,7 +385,7 @@ export default function Appointments() {
           })}
         </nav>
 
-        <div className="mt-8 border-t border-white/10 pt-5">
+        <div className="appointments-divider mt-8 border-t pt-5">
           <button
             onClick={logout}
             className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-400 hover:bg-red-500/10"
@@ -208,20 +396,20 @@ export default function Appointments() {
         </div>
       </aside>
 
-      <main className="min-h-screen flex-1 p-5 md:ml-64 md:p-9">
+      <main className="appointments-main min-h-screen flex-1 p-5 md:ml-64 md:p-9">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm text-cyan-400">SKINAI WORKSPACE</p>
+            <p className="text-sm text-cyan-500">SKINAI WORKSPACE</p>
             <h1 className="mt-2 text-2xl font-bold md:text-3xl">
               Appointments
             </h1>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="appointments-muted mt-2 text-sm">
               Manage your dermatologist consultation appointments.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#101827] px-4 py-3">
-            <p className="text-xs text-slate-500">Patient</p>
+          <div className="appointments-card px-4 py-3">
+            <p className="appointments-subtle text-xs">Patient</p>
             <p className="mt-1 text-sm font-medium">
               {user.name || "User"}
             </p>
@@ -229,9 +417,9 @@ export default function Appointments() {
         </header>
 
         <section className="mb-7 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/10 bg-[#101827] p-6">
+          <div className="appointments-card p-6">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-400">Total Appointments</p>
+              <p className="appointments-muted text-sm">Total Appointments</p>
               <CalendarDays className="text-cyan-400" />
             </div>
             <h2 className="mt-4 text-3xl font-bold">
@@ -239,9 +427,9 @@ export default function Appointments() {
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#101827] p-6">
+          <div className="appointments-card p-6">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-400">Scheduled</p>
+              <p className="appointments-muted text-sm">Scheduled</p>
               <Clock3 className="text-cyan-400" />
             </div>
             <h2 className="mt-4 text-3xl font-bold">
@@ -251,25 +439,25 @@ export default function Appointments() {
         </section>
 
         {message && (
-          <div className="mb-5 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-400">
+          <div className="mb-5 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-500">
             {message}
           </div>
         )}
 
         {error && (
-          <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400">
+          <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-500">
             {error}
           </div>
         )}
 
-        <section className="mb-8 rounded-2xl border border-white/10 bg-[#101827] p-6 md:p-8">
+        <section className="appointments-card mb-8 p-6 md:p-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-xl bg-cyan-400/10 p-3">
               <Plus className="text-cyan-400" />
             </div>
             <div>
               <h2 className="text-lg font-semibold">Book an Appointment</h2>
-              <p className="text-sm text-slate-500">
+              <p className="appointments-subtle text-sm">
                 Enter your consultation details.
               </p>
             </div>
@@ -277,7 +465,7 @@ export default function Appointments() {
 
           <form onSubmit={handleSubmit} className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm text-slate-300">
+              <label className="appointments-label">
                 Dermatologist Name
               </label>
               <input
@@ -287,19 +475,19 @@ export default function Appointments() {
                 onChange={handleChange}
                 placeholder="Enter dermatologist name"
                 required
-                className="w-full rounded-xl border border-white/10 bg-[#080d19] px-4 py-3 text-sm outline-none transition focus:border-cyan-400"
+                className="appointments-input"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-slate-300">
+              <label className="appointments-label">
                 Consultation Type
               </label>
               <select
                 name="consultationType"
                 value={form.consultationType}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-white/10 bg-[#080d19] px-4 py-3 text-sm outline-none focus:border-cyan-400"
+                className="appointments-input"
               >
                 <option value="Online">Online</option>
                 <option value="In-Person">In-Person</option>
@@ -307,7 +495,7 @@ export default function Appointments() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-slate-300">
+              <label className="appointments-label">
                 Appointment Date
               </label>
               <input
@@ -317,12 +505,12 @@ export default function Appointments() {
                 onChange={handleChange}
                 min={new Date().toLocaleDateString("en-CA")}
                 required
-                className="w-full rounded-xl border border-white/10 bg-[#080d19] px-4 py-3 text-sm text-white outline-none focus:border-cyan-400"
+                className="appointments-input"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-slate-300">
+              <label className="appointments-label">
                 Appointment Time
               </label>
               <input
@@ -331,7 +519,7 @@ export default function Appointments() {
                 value={form.appointmentTime}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-white/10 bg-[#080d19] px-4 py-3 text-sm text-white outline-none focus:border-cyan-400"
+                className="appointments-input"
               />
             </div>
 
@@ -346,18 +534,18 @@ export default function Appointments() {
           </form>
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-[#101827] p-6">
+        <section className="appointments-card p-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">My Appointments</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="appointments-subtle mt-1 text-sm">
                 Your consultation records.
               </p>
             </div>
 
             <button
               onClick={fetchAppointments}
-              className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
+              className="appointments-refresh flex items-center gap-2 rounded-lg px-4 py-2 text-sm"
             >
               <RefreshCw size={15} />
               Refresh
@@ -365,14 +553,17 @@ export default function Appointments() {
           </div>
 
           {loading ? (
-            <p className="py-10 text-center text-sm text-slate-400">
+            <p className="appointments-muted py-10 text-center text-sm">
               Loading appointments...
             </p>
           ) : appointments.length === 0 ? (
             <div className="py-12 text-center">
-              <CalendarDays size={35} className="mx-auto text-slate-600" />
+              <CalendarDays
+                size={35}
+                className="appointments-subtle mx-auto"
+              />
               <p className="mt-4 font-medium">No appointments yet</p>
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="appointments-subtle mt-2 text-sm">
                 Your booked appointments will appear here.
               </p>
             </div>
@@ -381,19 +572,21 @@ export default function Appointments() {
               {appointments.map((item) => (
                 <div
                   key={item._id}
-                  className="rounded-xl border border-white/10 bg-[#080d19] p-5"
+                  className="appointments-record p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
                         <UserRound size={18} className="text-cyan-400" />
-                        <h3 className="font-semibold">{item.doctorName}</h3>
+                        <h3 className="font-semibold">
+                          {item.doctorName}
+                        </h3>
                       </div>
 
-                      <p className="mt-3 text-sm text-slate-400">
+                      <p className="appointments-muted mt-3 text-sm">
                         {formatDate(item.appointmentDate)}
                       </p>
-                      <p className="mt-2 text-sm text-slate-400">
+                      <p className="appointments-muted mt-2 text-sm">
                         {item.appointmentTime} · {item.consultationType}
                       </p>
                     </div>
@@ -401,8 +594,8 @@ export default function Appointments() {
                     <span
                       className={`rounded-full px-3 py-1 text-xs ${
                         item.status === "Scheduled"
-                          ? "bg-green-500/10 text-green-400"
-                          : "bg-red-500/10 text-red-400"
+                          ? "bg-green-500/10 text-green-500"
+                          : "bg-red-500/10 text-red-500"
                       }`}
                     >
                       {item.status}
@@ -424,7 +617,7 @@ export default function Appointments() {
           )}
         </section>
 
-        <p className="mt-8 text-center text-xs text-slate-600">
+        <p className="appointments-subtle mt-8 text-center text-xs">
           SkinAI does not provide medical diagnosis. Consult a qualified
           dermatologist for medical advice.
         </p>
